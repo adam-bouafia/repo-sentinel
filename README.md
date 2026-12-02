@@ -14,6 +14,14 @@ Results go to a Markdown report, a desktop notification, a GitHub issue digest, 
 
 Each finding has a stable key and must carry evidence (a file, version, run or URL). Sentinel remembers the previous run in `reports/state.json`, so the report marks every finding as new or open since a given date, and lists what was resolved since last time.
 
+## How it works
+
+[![Architecture](diagrams/architecture.png)](https://adam-bouafia.github.io/repo-sentinel/diagrams/#architecture)
+
+[![How a fix PR gets opened](diagrams/guarded-pr.png)](https://adam-bouafia.github.io/repo-sentinel/diagrams/#guarded-pr)
+
+Click a diagram for the [interactive version](https://adam-bouafia.github.io/repo-sentinel/diagrams/): every box opens its code. Sources are in `diagrams/`.
+
 ## Safety model
 
 The agent has no shell and no local file access. Its only tools are:

@@ -1,0 +1,48 @@
+---
+title: "repo-sentinel: an agent with guard rails in code"
+---
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"arial","fontSize":"15px"},"flowchart":{"nodeSpacing":35,"rankSpacing":55}}}%%
+graph LR
+  SCH["Scheduler<br/>systemd user timer OR<br/>GitHub Actions cron<br/>(twice a month)"]
+  CFG["sentinel.toml<br/>(repos to audit)"]
+  MEM[("reports/state.json<br/>finding keys: new,<br/>still open, resolved")]
+
+  subgraph SESS["Agent session (one per repo) - trust boundary"]
+    direction TB
+    AG["Agent (Claude Agent SDK)<br/>permission_mode dontAsk, empty cwd,<br/>no host settings, turn limit,<br/>soft task budget, hard max_budget_usd<br/>NO shell, NO local files"]
+    RO["Read-only MCP tools<br/>(bound to the repo under audit)<br/>repo_overview, list_files, read_file,<br/>failed_run_log, upstream_version"]
+    WEB["WebFetch / WebSearch<br/>(read-only lookups)"]
+    PR["open_fix_pr (guarded)<br/>sentinel/* branch + pull request"]
+    AG --> RO
+    AG --> WEB
+    AG --> PR
+  end
+
+  REV["Reviewer session<br/>WebFetch only, own small budget<br/>must approve the diff"]
+  GH["GitHub API"]
+  REG["PyPI / npm / GitHub tags"]
+  OUT["Outputs: Markdown report, desktop notification,<br/>GitHub issue digest, Telegram, e-mail"]
+
+  SCH --> CFG --> AG
+  MEM <--> AG
+  RO --> GH
+  PR --> GH
+  RO -- "upstream_version" --> REG
+  AG --> OUT
+  PR -- "diff goes to a separate session;<br/>PR only after approval" --> REV
+
+  style SESS fill:#eef5ff,stroke:#2b5cab,stroke-width:2px
+  style PR fill:#fff1d6,stroke:#c77700
+  style REV fill:#e6f6e6,stroke:#2e7d32
+
+  click SCH href "https://github.com/adam-bouafia/repo-sentinel/tree/main/deploy/systemd" _blank
+  click CFG href "https://github.com/adam-bouafia/repo-sentinel/blob/main/sentinel.toml" _blank
+  click MEM href "https://github.com/adam-bouafia/repo-sentinel/blob/main/src/sentinel/state.py" _blank
+  click AG href "https://github.com/adam-bouafia/repo-sentinel/blob/main/src/sentinel/agent.py" _blank
+  click RO href "https://github.com/adam-bouafia/repo-sentinel/blob/main/src/sentinel/tools.py" _blank
+  click WEB href "https://github.com/adam-bouafia/repo-sentinel/blob/main/src/sentinel/agent.py" _blank
+  click PR href "https://github.com/adam-bouafia/repo-sentinel/blob/main/src/sentinel/tools.py" _blank
+  click REV href "https://github.com/adam-bouafia/repo-sentinel/blob/main/src/sentinel/agent.py" _blank
+  click GH href "https://github.com/adam-bouafia/repo-sentinel/blob/main/src/sentinel/gh.py" _blank
+  click REG href "https://github.com/adam-bouafia/repo-sentinel/blob/main/src/sentinel/tools.py" _blank
+  click OUT href "https://github.com/adam-bouafia/repo-sentinel/blob/main/src/sentinel/report.py" _blank

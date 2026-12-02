@@ -1,0 +1,30 @@
+%%{init: {"theme":"base","themeVariables":{"fontFamily":"arial","fontSize":"16px"},"sequence":{"mirrorActors":false,"noteFontSize":16,"messageFontSize":16,"actorFontSize":16,"wrap":true,"width":190}}}%%
+sequenceDiagram
+    title repo-sentinel: how a fix PR gets opened
+    participant A as Auditor agent
+    participant T as open_fix_pr tool<br/>(guards in code)
+    participant R as Package registries<br/>(PyPI / npm / GitHub tags)
+    participant V as Reviewer session<br/>(separate, WebFetch only)
+    participant G as GitHub
+    link A: Code @ https://github.com/adam-bouafia/repo-sentinel/blob/main/src/sentinel/agent.py
+    link T: Code @ https://github.com/adam-bouafia/repo-sentinel/blob/main/src/sentinel/tools.py
+    link R: Code @ https://github.com/adam-bouafia/repo-sentinel/blob/main/src/sentinel/tools.py
+    link V: Code @ https://github.com/adam-bouafia/repo-sentinel/blob/main/src/sentinel/agent.py
+    link G: Code @ https://github.com/adam-bouafia/repo-sentinel/blob/main/src/sentinel/gh.py
+
+    A->>T: open_fix_pr(title, body, files, version bumps)
+    Note over A,V: Code checks: new sentinel/* branch only,<br/>never default branch or merge.<br/>Max 10 files, relative paths.<br/>No duplicate open PR (title or branch).<br/>No edits to files longer than read_file returns
+    T->>R: Does each declared bump exist upstream?
+    R-->>T: Versions found or missing
+    Note over T,R: Each bump must also appear in the changed files
+    alt Any check fails
+        T-->>A: Error, no PR
+    else All checks pass
+        T->>V: Title, body and diff only
+        V-->>T: Approve or reject
+        alt Rejected
+            T-->>A: No PR. Agent reports fix as a finding, no retry
+        else Approved
+            T->>G: Create branch and open PR
+        end
+    end
