@@ -1,5 +1,7 @@
 # repo-sentinel
 
+**Read online:** [adam-bouafia.github.io/repo-sentinel](https://adam-bouafia.github.io/repo-sentinel/)
+
 An agent built on the Claude Agent SDK that audits a list of GitHub repositories and reports what is broken, outdated or drifting from upstream. For small mechanical fixes it opens a pull request.
 
 For each repo it:
